@@ -282,7 +282,7 @@
     <span class="eyebrow">Technical Report &amp; Open-Source Release</span>
     <h1 class="paper-title">MemDelta: Learning Long-Term Parametric Memory for LLM Agents through Selective Delta-Rule Updates</h1>
     <div class="authors">
-      Chenxu Zhang<sup>1,2</sup>, Weihan Peng<sup>3</sup>, Pingwei Sun<sup>1</sup>, Jianchao Tan<sup>1,&dagger;</sup>, Han Luo<sup>4</sup>, Jiaxin Guo<sup>5</sup>, Yiyan Peng<sup>6</sup>, Kefeng Zhang<sup>1</sup>, Yuchen Xie<sup>1</sup>
+      Chenxu Zhang<sup>1,2,&dagger;</sup>, Weihan Peng<sup>3</sup>, Pingwei Sun<sup>1</sup>, Jianchao Tan<sup>1,&dagger;</sup>, Han Luo<sup>4</sup>, Jiaxin Guo<sup>5</sup>, Yiyan Peng<sup>6</sup>, Kefeng Zhang<sup>1</sup>, Yuchen Xie<sup>1</sup>, Xunliang Cai<sup>1</sup>
     </div>
     <div class="affils">
       <span><sup>1</sup>Meituan</span>
@@ -291,7 +291,7 @@
       <span><sup>4</sup>University of Washington</span>
       <span><sup>5</sup>Fudan University</span>
       <span><sup>6</sup>Northwestern University</span>
-      <span><sup>&dagger;</sup>Corresponding author (<a href="mailto:tanjianchao02@meituan.com">tanjianchao02@meituan.com</a>)</span>
+      <span><sup>&dagger;</sup>Corresponding authors (<a href="mailto:cz3625@ic.ac.uk">cz3625@ic.ac.uk</a>, <a href="mailto:tanjianchao02@meituan.com">tanjianchao02@meituan.com</a>)</span>
     </div>
     <hr class="hero-divider" />
     <p class="tldr">
@@ -511,14 +511,14 @@ L_gate = L_answer + 0.06 &middot; mean(&pi;_{2:T})
           </thead>
           <tbody>
             <tr class="group"><td colspan="5">Reference Bounds &amp; Textual Memory Baselines</td></tr>
-            <tr><td>No Context / Full Context</td><td>53.17 / 72.54</td><td>27.82 / 32.12</td><td>43.94 / 48.52</td><td>41.64 / 51.06</td></tr>
-            <tr><td>RAG (BGE-M3)</td><td>61.18</td><td>28.88</td><td>62.10</td><td>50.72</td></tr>
-            <tr><td>Mem0</td><td>53.50</td><td>27.18</td><td>60.06</td><td>46.91</td></tr>
-            <tr><td>LightMem</td><td>54.22</td><td>27.09</td><td>75.56</td><td>52.29</td></tr>
+            <tr><td>No Context / Full Context</td><td>60.66 / 72.54</td><td>25.74 / 31.10</td><td>38.52 / 48.52</td><td>41.64 / 50.72</td></tr>
+            <tr><td>RAG (BGE-M3)</td><td>55.54</td><td>30.32</td><td>54.88</td><td>46.91</td></tr>
+            <tr><td>Mem0</td><td>49.82</td><td>30.02</td><td>66.67</td><td>48.84</td></tr>
+            <tr><td>LightMem</td><td>48.44</td><td>30.46</td><td>77.96 (73.52 @ 300t)</td><td>52.29</td></tr>
             <tr class="group"><td colspan="5">Offline KV Compression &amp; Parametric Baselines</td></tr>
-            <tr><td>SnapKV-Offline (1,024 pos. &middot; 144 MiB)</td><td>51.53</td><td>28.08</td><td>40.68</td><td>40.09</td></tr>
-            <tr><td>Metis-9B (architecture-native)</td><td>80.20</td><td>34.86</td><td>35.72</td><td>50.26</td></tr>
-            <tr><td>RPMem (local, 3 seeds, 352 KiB)</td><td>84.79</td><td>37.71</td><td>70.66</td><td>64.39</td></tr>
+            <tr><td>SnapKV-Offline (1,024 pos. &middot; 144 MiB)</td><td>51.53</td><td>29.30</td><td>39.44</td><td>40.09</td></tr>
+            <tr><td>Metis-9B (architecture-native)</td><td>80.20</td><td>29.64</td><td>40.93</td><td>50.26</td></tr>
+            <tr><td>RPMem (local, 3 seeds, 352 KiB)</td><td>84.79</td><td>37.71</td><td>70.66 (73.52 @ 300t)</td><td>64.39</td></tr>
             <tr class="group"><td colspan="5">MemDelta (Ours, 352 KiB fixed state, 3 seeds)</td></tr>
             <tr><td>MemDelta (Shared single multi-task weight)</td><td>88.98</td><td>42.00</td><td>75.04</td><td>68.67</td></tr>
             <tr class="ours"><td>MemDelta (Task-specific, 890K params)</td><td>90.63</td><td>44.15</td><td>77.12 (78.39 @ 300t)</td><td>70.63 (+6.24 pp)</td></tr>
@@ -673,7 +673,7 @@ python -m memdelta predict \
       <button class="copy-btn" onclick="copyCode('bibCode', this)">Copy BibTeX</button>
       <pre id="bibCode" style="margin:0;">@article{zhang2026memdelta,
   title   = {MemDelta: Learning Long-Term Parametric Memory for LLM Agents through Selective Delta-Rule Updates},
-  author  = {Chenxu Zhang and Weihan Peng and Pingwei Sun and Jianchao Tan and Han Luo and Jiaxin Guo and Yiyan Peng and Kefeng Zhang and Yuchen Xie},
+  author  = {Chenxu Zhang and Weihan Peng and Pingwei Sun and Jianchao Tan and Han Luo and Jiaxin Guo and Yiyan Peng and Kefeng Zhang and Yuchen Xie and Xunliang Cai},
   year    = {2026},
   note    = {Code: https://github.com/Tasselszcx/MemDelta; Checkpoints: https://huggingface.co/Tassels-zcx/MemDelta}
 }</pre>
@@ -681,7 +681,7 @@ python -m memdelta predict \
   </section>
 
   <footer>
-    MemDelta &middot; Apache-2.0 License &middot; <a href="https://github.com/Tasselszcx/MemDelta">GitHub</a> &middot; <a href="https://huggingface.co/Tassels-zcx/MemDelta">HuggingFace</a> &middot; Contact: <a href="mailto:tanjianchao02@meituan.com">tanjianchao02@meituan.com</a>
+    MemDelta &middot; Apache-2.0 License &middot; <a href="https://github.com/Tasselszcx/MemDelta">GitHub</a> &middot; <a href="https://huggingface.co/Tassels-zcx/MemDelta">HuggingFace</a> &middot; Contact: <a href="mailto:cz3625@ic.ac.uk">cz3625@ic.ac.uk</a>, <a href="mailto:tanjianchao02@meituan.com">tanjianchao02@meituan.com</a>
   </footer>
 </main>
 

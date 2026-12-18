@@ -74,8 +74,8 @@
 | :--- | :---: | :---: | :---: |
 | **3-Benchmark Macro Avg.** (Qwen3-8B, 3 seeds) | **70.63%** | 64.39% (Local RPMem) / 52.29% (LightMem) | **+6.24 pp** / **+18.34 pp** |
 | **PERMA Core** (Single & Multi-Domain) | **90.63%** | 84.79% (Local RPMem) / 72.54% (Full Context) | **+5.84 pp** / **+18.09 pp** |
-| **PersonaMem-v2** (Overall / Self / Current) | **44.15%** | 37.71% (Local RPMem) / 32.12% (Full Context) | **+6.44 pp** / **+12.03 pp** |
-| **PrefEval** (10 / 70 / 300 turns avg.) | **77.12%** | 70.66% (Local RPMem) / 75.56% (LightMem) | **+6.46 pp** / **+1.56 pp** |
+| **PersonaMem-v2** (Overall / Self / Current) | **44.15%** | 37.71% (Local RPMem) / 31.10% (Full Context) | **+6.44 pp** / **+13.05 pp** |
+| **PrefEval (300 distractor turns)** | **78.39%** (77.12% avg.) | 73.52% (Local RPMem & LightMem @ 300t) | **+4.87 pp** @ 300t |
 | **MINTEval Multi-Turn** (274K avg. tokens) | **45.48%** | 41.88% (RPMem) / 36.58% (28K Full Context) | **+3.60 pp** / **+8.90 pp** |
 | **Controlled Interference** ($K \in \{1..32\}, T \in \{160, 320\}$) | **24 / 24** | Beats coordinate interpolation in every setting | **+4.78 to +9.44 pp** |
 | **Cross-Reader Transfer** (Qwen3-4B / Ministral-3-8B) | **68.17%** / **73.27%** | 61.59% / 67.16% (Adapted RPMem) | **+6.58 pp** / **+6.11 pp** |
@@ -267,7 +267,7 @@ This project is released under the **Apache License 2.0** (see [`LICENSE`](LICEN
 ```bibtex
 @article{memdelta2026,
   title   = {MemDelta: Learning Long-Term Parametric Memory for LLM Agents through Selective Delta-Rule Updates},
-  author  = {Chenxu Zhang and Weihan Peng and Pingwei Sun and Jianchao Tan and Han Luo and Jiaxin Guo and Yiyan Peng and Kefeng Zhang and Yuchen Xie},
+  author  = {Chenxu Zhang and Weihan Peng and Pingwei Sun and Jianchao Tan and Han Luo and Jiaxin Guo and Yiyan Peng and Kefeng Zhang and Yuchen Xie and Xunliang Cai},
   year    = {2026},
   note    = {Preprint. Code: https://github.com/Tasselszcx/MemDelta}
 }
