@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "memdelta"
 version = "0.1.0"
 description = "Learning Long-Term Parametric Memory for LLM Agents through Selective Delta-Rule Updates"
 readme = "README.md"
-license = {text = "Apache-2.0"}
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "licenses/*.txt"]
 requires-python = ">=3.10"
 dependencies = ["torch>=2.2", "safetensors>=0.4"]
 

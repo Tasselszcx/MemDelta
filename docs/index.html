@@ -320,7 +320,7 @@
     <div class="stat-box">
       <div class="stat-val teal">24 / 24</div>
       <div class="stat-lbl">Interference Regimes Won</div>
-      <div class="stat-sub">+4.78 to +9.44 pp across K&isin;{1..32}</div>
+      <div class="stat-sub">Higher three-seed mean recall in all settings</div>
     </div>
     <div class="stat-box">
       <div class="stat-val amber">4.5&times;</div>
@@ -542,7 +542,7 @@ L_gate = L_answer + 0.06 &middot; mean(&pi;_{2:T})
       <div class="two-figs" style="align-items:start;">
         <div class="figure-card" style="margin:0;">
           <img src="assets/interference_scaling.png" alt="Controlled multi-target interference scaling" />
-          <div class="fig-cap"><strong>Figure 4:</strong> Shared-writer stress tests over 160&ndash;320 sessions (64K&ndash;128K tokens) and 4 distractor regimes. Pure projection subtraction wins all <strong>24 / 24</strong> conditions (+4.78 to +9.44 pp).</div>
+          <div class="fig-cap"><strong>Figure 4:</strong> Projection subtraction improves three-seed mean recall in 24/24 settings (6 target counts &times; 2 lengths &times; 2 distractor sources). Gains in a separate test with 8 targets, 160 sessions and 4 distractor regimes range from 7.92 to 9.44 pp.</div>
         </div>
         <div class="panel">
           <h3 style="margin-top:0;">External 274K-Token Benchmark: MINTEval</h3>
@@ -562,7 +562,7 @@ L_gate = L_answer + 0.06 &middot; mean(&pi;_{2:T})
               </tbody>
             </table>
           </div>
-          <p style="font-size:0.82rem; color:var(--ink-muted); margin:0;">MemDelta leads every sub-metric (Simple, Current, Multi-hop, History) at 16.2% mean write weight and cuts seed variance 4.5&times; vs. <em>w/o Both</em>.</p>
+          <p style="font-size:0.82rem; color:var(--ink-muted); margin:0;">MemDelta leads every sub-metric (Simple, Current, Multi-hop, History) at 16.2% mean write weight and reduces across-seed standard deviation by a factor of 4.5 vs. <em>w/o Both</em>.</p>
         </div>
       </div>
     </div>
@@ -654,7 +654,7 @@ hf download Tassels-zcx/MemDelta \
   writers/qwen3-8b/shared-multitask/seed_42/writer.safetensors \
   --local-dir checkpoints/memdelta
 
-# 3. Stream sessions into a 352 KiB state and query the decoded 36 MiB LoRA
+# 3. Encode two sessions and query the decoded 36 MiB LoRA
 python -m memdelta predict \
   --compiler checkpoints/memdelta/compilers/qwen3-8b/pytorch_model.bin \
   --base-model Qwen/Qwen3-8B \

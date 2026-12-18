@@ -10,7 +10,10 @@ Standalone inference (`python -m memdelta predict`) and core writer
 tests run directly with the bundled runtime and do not require an
 external RPMem checkout. Upstream RPMem remains an optional external
 dependency only for reproducing the upstream benchmark dataset
-precomputation and training scripts. Its original NOTICE follows.
+precomputation and training scripts. See THIRD_PARTY_NOTICES.md for the
+source mapping and licenses/Doc-to-LoRA-MIT.txt for Sakana AI's MIT
+notice. The upstream LICENSES/ directory is called licenses/ here.
+The original RPMem NOTICE follows.
 
 RPMem: Learning Long-Term Recurrent Parametric Memory Across Sessions for LLM Agents
 

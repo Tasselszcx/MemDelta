@@ -119,10 +119,8 @@ class CompilerModel(nn.Module):
             elif k.startswith(("layers.", "bias_A.", "bias_B.", "scaler_A.", "scaler_B.")):
                 head_sd[k] = v
 
-        if perceiver_sd:
-            self.perceiver.load_state_dict(perceiver_sd, strict=True)
-        if head_sd:
-            self.head.load_state_dict(head_sd, strict=True)
+        self.perceiver.load_state_dict(perceiver_sd, strict=True)
+        self.head.load_state_dict(head_sd, strict=True)
 
     @classmethod
     def from_checkpoint(

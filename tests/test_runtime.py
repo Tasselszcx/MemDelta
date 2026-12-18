@@ -238,3 +238,16 @@ def test_predict_cli_standalone_no_upstream(tmp_path, monkeypatch, capsys):
         ]
     )
     assert capsys.readouterr().out.strip() == "reply:What alarm should I use?"
+
+
+@pytest.mark.parametrize("missing", ["perceiver", "head"])
+def test_compiler_rejects_missing_weight_group(missing):
+    pytest.importorskip("transformers")
+    from memdelta._compiler import CompilerModel
+
+    blocks = nn.Module()
+    blocks.perceiver = nn.Linear(2, 2)
+    blocks.head = nn.Linear(2, 2)
+    state = {k: v for k, v in blocks.state_dict().items() if not k.startswith(missing + ".")}
+    with pytest.raises(RuntimeError, match="Missing key"):
+        CompilerModel._load_hypernet_weights(blocks, state)

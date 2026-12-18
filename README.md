@@ -28,7 +28,7 @@
 
 <p>
   <sub>
-    <b>Chenxu Zhang</b><sup>1,2</sup> &middot;
+    <b>Chenxu Zhang</b><sup>1,2,&dagger;</sup> &middot;
     <b>Weihan Peng</b><sup>3</sup> &middot;
     <b>Pingwei Sun</b><sup>1</sup> &middot;
     <b>Jianchao Tan</b><sup>1,&dagger;</sup> &middot;
@@ -36,7 +36,8 @@
     <b>Jiaxin Guo</b><sup>5</sup> &middot;
     <b>Yiyan Peng</b><sup>6</sup> &middot;
     <b>Kefeng Zhang</b><sup>1</sup> &middot;
-    <b>Yuchen Xie</b><sup>1</sup>
+    <b>Yuchen Xie</b><sup>1</sup> &middot;
+    <b>Xunliang Cai</b><sup>1</sup>
     <br />
     <sup>1</sup>Meituan &nbsp;&middot;&nbsp;
     <sup>2</sup>Imperial College London &nbsp;&middot;&nbsp;
@@ -44,6 +45,7 @@
     <sup>4</sup>University of Washington &nbsp;&middot;&nbsp;
     <sup>5</sup>Fudan University &nbsp;&middot;&nbsp;
     <sup>6</sup>Northwestern University
+    <br /><sup>&dagger;</sup>Corresponding authors: Chenxu Zhang and Jianchao Tan
   </sub>
 </p>
 
@@ -77,7 +79,7 @@
 | **PersonaMem-v2** (Overall / Self / Current) | **44.15%** | 37.71% (Local RPMem) / 31.10% (Full Context) | **+6.44 pp** / **+13.05 pp** |
 | **PrefEval (300 distractor turns)** | **78.39%** (77.12% avg.) | 73.52% (Local RPMem & LightMem @ 300t) | **+4.87 pp** @ 300t |
 | **MINTEval Multi-Turn** (274K avg. tokens) | **45.48%** | 41.88% (RPMem) / 36.58% (28K Full Context) | **+3.60 pp** / **+8.90 pp** |
-| **Controlled Interference** ($K \in \{1..32\}, T \in \{160, 320\}$) | **24 / 24** | Beats coordinate interpolation in every setting | **+4.78 to +9.44 pp** |
+| **Controlled interference** (6 target counts × 2 lengths × 2 distractor sources) | **24 / 24** | w/o Gate vs. w/o Both (36K steps) | Higher mean recall over three seeds in every setting |
 | **Cross-Reader Transfer** (Qwen3-4B / Ministral-3-8B) | **68.17%** / **73.27%** | 61.59% / 67.16% (Adapted RPMem) | **+6.58 pp** / **+6.11 pp** |
 | **Serving Footprint & Write Speed** (PersonaMem-v2) | **352 KiB state · 36 MiB LoRA · 2.74 s** | 12.28 s Markdown / 4.76 GiB KV cache | **4.5× faster write · 135× smaller active state** |
 
@@ -85,7 +87,7 @@
 
 ## Pretrained Checkpoints (HuggingFace)
 
-All sanitized single-session compilers and **`memdelta-v1` `.safetensors` writers** (exact `889,956` active parameters, ~3.4 MB each, bit-exact verified against the paper runs) are hosted at **[`Tassels-zcx/MemDelta`](https://huggingface.co/Tassels-zcx/MemDelta)**:
+The [model repository](https://huggingface.co/Tassels-zcx/MemDelta) includes three compilers and 13 writers (889,956 parameters with the gate or 822,018 without it). The Qwen3-8B demo below uses the shared writer.
 
 | Component | Path in `Tassels-zcx/MemDelta` | Backbone | Active Params | Size | Paper Result |
 | :--- | :--- | :--- | ---: | ---: | :--- |
@@ -100,7 +102,9 @@ All sanitized single-session compilers and **`memdelta-v1` `.safetensors` writer
 
 > Every writer checkpoint embeds the SHA-256 digest of its matched compiler in safetensors metadata and loads strictly (`strict=True`) via `memdelta.checkpoint.load_writer`.
 
-### Quickstart: Standalone Multi-Session Inference (No External RPMem Clone Required)
+### Quickstart: Standalone Qwen3-8B Inference
+
+Use a CUDA device with sufficient memory for the reader, context encoder, and compiler. The model repository includes the Qwen3-4B compiler only. To use that reader, train a matching writer. The published Ministral configuration requires a separate compatible Transformers environment. The pinned 4.57.6 environment is for the Qwen3 example.
 
 `python -m memdelta predict` runs **100% standalone** using the bundled single-session compiler/LoRA runtime in [`memdelta/_compiler/`](memdelta/_compiler/) (Apache-2.0):
 
@@ -115,7 +119,7 @@ hf download Tassels-zcx/MemDelta \
   writers/qwen3-8b/shared-multitask/seed_42/writer.safetensors \
   --local-dir checkpoints/memdelta
 
-# 3. Stream sessions into a 352 KiB state and query the decoded 36 MiB LoRA
+# 3. Encode two sessions and query the decoded 36 MiB LoRA
 python -m memdelta predict \
   --compiler checkpoints/memdelta/compilers/qwen3-8b/pytorch_model.bin \
   --base-model Qwen/Qwen3-8B \
@@ -207,9 +211,9 @@ Run individual stages with `python -m memdelta train --help`. The initial fit ru
 | **w/o Projection Subtraction** | `--no-projection` | `initial → gate → adapt` | 790,434 |
 | **w/o Both** | `--no-projection` | `initial` | 722,496 |
 | **Matched Continuation** | *(defaults)* | `initial → continue` | 822,018 |
-| **w/o Both (wide)** | `--writer-type wide` | `initial` | 895,296 |
+| **w/o Both (wide)** | `--writer-type wide` | `initial` | 894,584 |
 | **RPMem (local)** | `--writer-type rpmem` | `initial` | 524,800 |
-| **RPMem (wide)** | `--writer-type rpmem_wide` | `initial` | 894,400 |
+| **RPMem (wide)** | `--writer-type rpmem_wide` | `initial` | 894,096 |
 
 Example matched-budget continuation control on PrefEval:
 
@@ -229,7 +233,7 @@ python -m memdelta evaluate "${common[@]}" --writer "$run/continued.safetensors"
 <p align="center">
   <img src="assets/main_results.png" width="76%" alt="PrefEval delay curve and KV coverage parity" />
   <br />
-  <sub><b>Figure 2 — Long-horizon recall &amp; KV parity:</b> On PrefEval at 300 distractor turns, MemDelta reaches <b>78.39%</b> (+4.87 pp over RPMem, +37.83 pp over Full Context) and surpasses 144 MiB offline KV caches (4&times; the LoRA budget) by 25+ pp on untruncated PERMA histories.</sub>
+  <sub><b>Figure 2 — Long-horizon recall &amp; KV parity:</b> On PrefEval at 300 distractor turns, MemDelta reaches <b>78.39%</b> (+4.87 pp over RPMem and LightMem, +37.83 pp over Full Context) and surpasses 144 MiB offline KV caches (4&times; the LoRA budget) by 25+ pp on untruncated PERMA histories.</sub>
 </p>
 
 <table>
@@ -242,7 +246,7 @@ python -m memdelta evaluate "${common[@]}" --writer "$run/continued.safetensors"
     <td width="50%" align="center" valign="top">
       <img src="assets/interference_scaling.png" width="100%" alt="Controlled multi-target interference" />
       <br />
-      <sub><b>Figure 4 — Controlled interference (24/24 wins):</b> Across all 24 (<i>K</i>, <i>T</i>) settings (<i>K</i>&isin;{1..32}, <i>T</i>&isin;{160, 320}) and 4 distractor regimes, projection subtraction adds <b>+4.78 to +9.44 pp</b> in a fixed 352 KiB state.</sub>
+      <sub><b>Figure 4 — Controlled interference:</b> Projection subtraction improves three-seed mean recall in all 24 settings. In a separate four-regime test with eight targets and 160 sessions, it adds 7.92 to 9.44 pp.</sub>
     </td>
   </tr>
 </table>
