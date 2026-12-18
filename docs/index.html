@@ -644,7 +644,7 @@ L_gate = L_answer + 0.06 &middot; mean(&pi;_{2:T})
     </p>
     <div class="code-block">
       <button class="copy-btn" onclick="copyCode('qsCode', this)">Copy</button>
-      <pre id="qsCode" style="margin:0;"># 1. Clone &amp; install MemDelta
+      <pre id="qsCode" style="margin:0;"># 1. Clone &amp; install MemDelta (standalone — no external RPMem clone required)
 git clone https://github.com/Tasselszcx/MemDelta.git &amp;&amp; cd MemDelta
 python -m pip install -e ".[hub,experiments]"
 
@@ -660,9 +660,9 @@ python -m memdelta predict \
   --base-model Qwen/Qwen3-8B \
   --ctx-encoder answerdotai/ModernBERT-base \
   --writer checkpoints/memdelta/writers/qwen3-8b/shared-multitask/seed_42/writer.safetensors \
-  --session "user: I usually wake up to upbeat pop music on my phone alarm." \
-  --session "user: Please switch my alarm to silent vibration only from now on." \
-  --query "How should my morning alarm be configured?"</pre>
+  --session "User: I usually wake up to upbeat pop music on my phone alarm." \
+  --session "User: Please switch my morning alarm sound to birds chirping with a gradual volume increase from now on." \
+  --query "What sound should I use for my morning alarm?"</pre>
     </div>
   </section>
 

@@ -25,9 +25,13 @@ def parse_args(argv=None):
     ):
         cmd = commands.add_parser(name, help=help_text)
         cmd.add_argument(
-            "--compiler", type=Path, required=True, help="Trusted RPMem pytorch_model.bin"
+            "--compiler",
+            type=Path,
+            required=True,
+            help="Trusted single-session compiler pytorch_model.bin",
         )
-        cmd.add_argument("--upstream", type=Path, default=Path("RPMem"))
+        if name != "predict":
+            cmd.add_argument("--upstream", type=Path, default=Path("RPMem"))
         cmd.add_argument("--base-model", help="Override the reader in the compiler config")
         cmd.add_argument(
             "--ctx-encoder", help="Override the session encoder in the compiler config"
@@ -98,7 +102,8 @@ def progress(metrics):
 
 def main(argv=None):
     args = parse_args(argv)
-    runtime.select_upstream(args.upstream)
+    if args.command != "predict":
+        runtime.select_upstream(args.upstream)
     if args.command == "encode":
         runtime.encode(args)
         return

@@ -1,10 +1,16 @@
-The compiler scheduling patch adapts rpmem/training/train_hypernet.py
-from RPMem (https://github.com/Quark-Medical/RPMem), revision
-9b73f99e7ed45f67cf30bdb3ea8b0f5b4a745fc0. The patch advances the scheduler
-once per successful global optimizer step. The upstream license applies
-to the upstream portions of that patch. See licenses/RPMem-Apache-2.0.txt.
+The bundled single-session compiler and LoRA readout runtime in
+memdelta/_compiler/ and the compiler scheduling patch in
+patches/compiler-schedule.patch adapt components from RPMem
+(https://github.com/Quark-Medical/RPMem), revision
+9b73f99e7ed45f67cf30bdb3ea8b0f5b4a745fc0, under the Apache License,
+Version 2.0. The upstream license applies to those adapted portions;
+see licenses/RPMem-Apache-2.0.txt.
 
-RPMem is an external dependency. Its original NOTICE follows.
+Standalone inference (`python -m memdelta predict`) and core writer
+tests run directly with the bundled runtime and do not require an
+external RPMem checkout. Upstream RPMem remains an optional external
+dependency only for reproducing the upstream benchmark dataset
+precomputation and training scripts. Its original NOTICE follows.
 
 RPMem: Learning Long-Term Recurrent Parametric Memory Across Sessions for LLM Agents
 

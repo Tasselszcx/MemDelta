@@ -13,10 +13,11 @@ from memdelta.cli import main, parse_args
 
 
 def tiny_runtime():
-    pytest.importorskip("rpmem")
-    from rpmem import CMPGate, HeadConfig, RPMemConfig, RPMemModel
-    from rpmem.head.hypernet_head import HyperLoRAHead
-    from transformers import Qwen3Config, Qwen3ForCausalLM
+    transformers = pytest.importorskip("transformers")
+    from memdelta._compiler import CompilerModel, HeadConfig, HyperLoRAHead, RPMemConfig
+
+    Qwen3Config = transformers.Qwen3Config
+    Qwen3ForCausalLM = transformers.Qwen3ForCausalLM
 
     config = Qwen3Config(
         num_hidden_layers=2,
@@ -43,9 +44,7 @@ def tiny_runtime():
     with torch.no_grad():
         head.scaler_B["down_proj"].fill_(0.03)
     return (
-        RPMemModel(
-            cfg, Qwen3ForCausalLM(config), nn.Identity(), nn.Identity(), head, CMPGate(d_latent=8)
-        )
+        CompilerModel(cfg, Qwen3ForCausalLM(config), nn.Identity(), nn.Identity(), head)
         .eval()
         .requires_grad_(False)
     )
@@ -204,3 +203,38 @@ def test_precompute_arguments(tmp_path, monkeypatch, benchmark):
     args.latents = tmp_path
     with pytest.raises(FileExistsError):
         runtime.encode(args)
+
+
+def test_predict_cli_standalone_no_upstream(tmp_path, monkeypatch, capsys):
+    model = tiny_runtime()
+    compiler = tmp_path / "compiler.bin"
+    compiler.write_bytes(b"mock-compiler")
+    writer_path = tmp_path / "writer.safetensors"
+    run = Run(digest(compiler), "shared", 42)
+    writer = start_stage("initial", run, d_latent=8)
+    save_writer(writer_path, writer, run, "initial", 1)
+
+    def _forbid_upstream(_):
+        raise AssertionError("predict must not require an upstream RPMem checkout")
+
+    monkeypatch.setattr(runtime, "select_upstream", _forbid_upstream)
+    monkeypatch.setattr(runtime, "load_reader", lambda _: model)
+    monkeypatch.setattr(model, "encode_session", lambda text, max_tokens=4096: torch.ones(1, 2, 1, 2, 8))
+    monkeypatch.setattr(model, "generate", lambda query, max_new_tokens=48: f"reply:{query}")
+
+    main(
+        [
+            "predict",
+            "--compiler",
+            str(compiler),
+            "--writer",
+            str(writer_path),
+            "--device",
+            "cpu",
+            "--session",
+            "user: I prefer gentle bird sounds for my alarm.",
+            "--query",
+            "What alarm should I use?",
+        ]
+    )
+    assert capsys.readouterr().out.strip() == "reply:What alarm should I use?"

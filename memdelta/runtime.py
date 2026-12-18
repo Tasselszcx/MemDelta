@@ -1,4 +1,4 @@
-"""Adapter readout and session preprocessing via the pinned RPMem checkout."""
+"""Standalone compiler/LoRA readout runtime and optional upstream benchmark encoding."""
 
 from __future__ import annotations
 
@@ -63,19 +63,14 @@ def encode(args) -> None:
 
 
 def load_reader(args):
-    from rpmem import RPMemModel
+    from ._compiler import CompilerModel
 
-    return (
-        RPMemModel.from_checkpoint(
-            str(args.compiler),
-            device=args.device,
-            base_model_path=args.base_model,
-            ctx_encoder_path=args.ctx_encoder,
-            use_flash_attn=False,
-            first_session_rule="gate_zero_state",
-        )
-        .requires_grad_(False)
-        .eval()
+    return CompilerModel.from_checkpoint(
+        str(args.compiler),
+        device=args.device,
+        base_model_path=args.base_model,
+        ctx_encoder_path=args.ctx_encoder,
+        use_flash_attn=False,
     )
 
 

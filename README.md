@@ -100,14 +100,30 @@ All sanitized single-session compilers and **`memdelta-v1` `.safetensors` writer
 
 > Every writer checkpoint embeds the SHA-256 digest of its matched compiler in safetensors metadata and loads strictly (`strict=True`) via `memdelta.checkpoint.load_writer`.
 
-### Quick Download from HuggingFace
+### Quickstart: Standalone Multi-Session Inference (No External RPMem Clone Required)
+
+`python -m memdelta predict` runs **100% standalone** using the bundled single-session compiler/LoRA runtime in [`memdelta/_compiler/`](memdelta/_compiler/) (Apache-2.0):
 
 ```bash
-# Download the Qwen3-8B compiler + flagship shared multi-task MemDelta writer (seed 42)
+# 1. Install MemDelta with HuggingFace & Transformers support
+git clone https://github.com/Tasselszcx/MemDelta.git && cd MemDelta
+python -m pip install -e ".[hub,experiments]"
+
+# 2. Download the Qwen3-8B compiler + flagship shared multi-task MemDelta writer (3.56 MB)
 hf download Tassels-zcx/MemDelta \
   compilers/qwen3-8b/pytorch_model.bin \
   writers/qwen3-8b/shared-multitask/seed_42/writer.safetensors \
   --local-dir checkpoints/memdelta
+
+# 3. Stream sessions into a 352 KiB state and query the decoded 36 MiB LoRA
+python -m memdelta predict \
+  --compiler checkpoints/memdelta/compilers/qwen3-8b/pytorch_model.bin \
+  --base-model Qwen/Qwen3-8B \
+  --ctx-encoder answerdotai/ModernBERT-base \
+  --writer checkpoints/memdelta/writers/qwen3-8b/shared-multitask/seed_42/writer.safetensors \
+  --session 'User: I usually wake up to upbeat pop music on my phone alarm.' \
+  --session 'User: Please switch my morning alarm sound to birds chirping with a gradual volume increase from now on.' \
+  --query 'What sound should I use for my morning alarm?'
 ```
 
 ---
@@ -126,15 +142,15 @@ python -m pytest -q
 
 ---
 
-## Set Up Full Benchmarks & Inference
+## Reproduce Full Paper Benchmarks (Optional Upstream Harness)
 
-Use Linux with a CUDA GPU for the pretrained reader (reference environment: PyTorch 2.9.1, Transformers 4.57.6, Accelerate 1.12.0):
+Standalone inference (`predict`) and core writer tests need **no** external checkout. To reproduce the full PERMA / PersonaMem-v2 / PrefEval dataset precomputation (`encode`, `train`, `evaluate`), attach the pinned upstream benchmark harness on Linux with a CUDA GPU (reference environment: PyTorch 2.9.1, Transformers 4.57.6, Accelerate 1.12.0):
 
 ```bash
 git clone https://github.com/Quark-Medical/RPMem.git RPMem
 git -C RPMem checkout --detach 9b73f99e7ed45f67cf30bdb3ea8b0f5b4a745fc0
 python -m pip install -e './RPMem[train,experiments]' -e '.[experiments,test]'
-PYTHONPATH="$PWD/RPMem" python -m pytest -q
+python -m pytest -q
 ```
 
 Download the frozen reader, context encoder, and benchmark dataset splits (or skip compiler training by downloading our pretrained compiler above):
@@ -150,19 +166,6 @@ hf download answerdotai/ModernBERT-base --revision 8949b909ec900327062f0ebf497f5
 export BASE_MODEL="$PWD/models/Qwen3-8B"
 export CTX_ENCODER="$PWD/models/ModernBERT-base"
 export COMPILER="$PWD/checkpoints/memdelta/compilers/qwen3-8b/pytorch_model.bin"
-```
-
-### Generate a Memory-Conditioned Reply
-
-```bash
-python -m memdelta predict \
-  --compiler "$COMPILER" \
-  --base-model "$BASE_MODEL" \
-  --ctx-encoder "$CTX_ENCODER" \
-  --writer checkpoints/memdelta/writers/qwen3-8b/shared-multitask/seed_42/writer.safetensors \
-  --session 'user: I usually wake up to upbeat pop music on my phone alarm.' \
-  --session 'user: Please switch my alarm to silent vibration only from now on.' \
-  --query 'How should my morning alarm be configured?'
 ```
 
 ### Train a Writer & Reproduce Benchmarks
@@ -249,6 +252,7 @@ python -m memdelta evaluate "${common[@]}" --writer "$run/continued.safetensors"
 ## Repository Layout
 
 - [`memdelta/writer.py`](memdelta/writer.py) — `DeltaWriter`, `SelectiveWriteGate`, and `MemDelta` recurrence (Eqs. 1–7)
+- [`memdelta/_compiler/`](memdelta/_compiler/) — Standalone bundled single-session compiler & LoRA adapter readout runtime (Apache-2.0)
 - [`memdelta/checkpoint.py`](memdelta/checkpoint.py) — Portable `memdelta-v1` `.safetensors` serialization with compiler SHA-256 checks
 - [`memdelta/engine.py`](memdelta/engine.py) — Two-stage training schedules and matched-budget continuation
 - [`memdelta/benchmarks.py`](memdelta/benchmarks.py) — Benchmark adapters for PERMA, PersonaMem-v2, and PrefEval
