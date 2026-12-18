@@ -1,0 +1,23 @@
+--- a/rpmem/training/train_hypernet.py
++++ b/rpmem/training/train_hypernet.py
+@@ -647,5 +647,7 @@
+         accelerator = Accelerator(
+             gradient_accumulation_steps=args.gradient_accumulation_steps,
++            # The schedule below is expressed in global optimizer updates.
++            step_scheduler_with_optimizer=False,
+             mixed_precision="bf16",
+             dataloader_config=DataLoaderConfiguration(
+                 use_seedable_sampler=True,
+@@ -1616,7 +1618,11 @@
+                             last_grad_norm = float(grad_norm.detach().float().item())
+                         did_optimizer_step = True
+                     optimizer.step()
+-                    scheduler.step()
++                    did_optimizer_step = (
++                        did_optimizer_step and not accelerator.optimizer_step_was_skipped
++                    )
++                    if did_optimizer_step:
++                        scheduler.step()
+                     optimizer.zero_grad()
+                 micro_step += 1
+             else:

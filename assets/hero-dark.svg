@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 268" width="1120" height="268">
+  <defs>
+    <linearGradient id="bgDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#191314"/>
+      <stop offset="55%" stop-color="#22171A"/>
+      <stop offset="100%" stop-color="#181B24"/>
+    </linearGradient>
+    <linearGradient id="goldAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E6C88B"/>
+      <stop offset="100%" stop-color="#D49B4B"/>
+    </linearGradient>
+    <linearGradient id="sealBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2B1C1E"/>
+      <stop offset="100%" stop-color="#161112"/>
+    </linearGradient>
+    <radialGradient id="glowLeft" cx="12%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#8C3838" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#8C3838" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowRight" cx="88%" cy="68%" r="42%">
+      <stop offset="0%" stop-color="#2F6B62" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#2F6B62" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Outer card -->
+  <rect x="2" y="2" width="1116" height="264" rx="18" fill="url(#bgDark)" stroke="#3D2E2C" stroke-width="1.5"/>
+  <rect x="2" y="2" width="1116" height="264" rx="18" fill="url(#glowLeft)"/>
+  <rect x="2" y="2" width="1116" height="264" rx="18" fill="url(#glowRight)"/>
+
+  <!-- Top subtle accent bar -->
+  <rect x="44" y="2" width="180" height="3" rx="1.5" fill="url(#goldAccent)"/>
+
+  <!-- Right decorative orthogonal delta-projection schematic -->
+  <g transform="translate(835, 36)" opacity="0.92">
+    <rect x="0" y="0" width="242" height="196" rx="12" fill="#131114" fill-opacity="0.62" stroke="#362C2E" stroke-width="1"/>
+    <!-- Subtle grid -->
+    <line x1="34" y1="162" x2="218" y2="162" stroke="#4A4143" stroke-width="1.2"/>
+    <line x1="34" y1="162" x2="34" y2="28" stroke="#4A4143" stroke-width="1.2"/>
+    <text x="218" y="179" text-anchor="end" fill="#9E928C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5">erase dir. k̂ (revise)</text>
+    <text x="42" y="34" fill="#9E928C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5">k̂⊥ (intact)</text>
+
+    <line x1="34" y1="162" x2="180" y2="62" stroke="#857A75" stroke-width="1.8" stroke-dasharray="4,4"/>
+    <circle cx="180" cy="62" r="3.5" fill="#9E928C"/>
+    <text x="187" y="56" fill="#C4B9B3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">h_{t-1}</text>
+
+    <!-- Projection guide -->
+    <line x1="180" y1="62" x2="68" y2="62" stroke="#E6C88B" stroke-width="1.4" stroke-dasharray="3,3"/>
+    <text x="124" y="53" text-anchor="middle" fill="#E6C88B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">−β⟨h,k̂⟩k̂</text>
+
+    <!-- Erased vector h^erase (orthogonal component preserved!) -->
+    <line x1="34" y1="162" x2="68" y2="62" stroke="#3DB39E" stroke-width="2.6"/>
+    <circle cx="68" cy="62" r="4.5" fill="#3DB39E"/>
+    <text x="76" y="75" fill="#63D4BE" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600">h^erase</text>
+
+    <!-- Norm guarantee caption -->
+    <rect x="20" y="185" width="202" height="1" fill="none"/>
+    <text x="121" y="191" text-anchor="middle" fill="#8C8079" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5">‖h^erase‖₂ ≤ ‖h_{t-1}‖₂ · 352 KiB state</text>
+  </g>
+
+  <!-- Left: Editorial Monogram Seal -->
+  <g transform="translate(44, 42)">
+    <rect x="0" y="0" width="76" height="76" rx="14" fill="url(#sealBg)" stroke="#E6C88B" stroke-opacity="0.72" stroke-width="1.5"/>
+    <rect x="6" y="6" width="64" height="64" rx="10" fill="none" stroke="#E6C88B" stroke-opacity="0.28" stroke-width="0.9"/>
+    <text x="38" y="50" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="33" fill="#FFFFFF">M<tspan fill="#E6C88B">Δ</tspan></text>
+  </g>
+
+  <!-- Title & Subtitle -->
+  <text x="140" y="78" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="44" letter-spacing="-0.5" fill="#FAF5EC">Mem<tspan fill="#E6C88B">Delta</tspan></text>
+  <rect x="386" y="51" width="168" height="24" rx="12" fill="#6B2C2C" fill-opacity="0.65" stroke="#B86B6B" stroke-opacity="0.55" stroke-width="1"/>
+  <text x="470" y="67" text-anchor="middle" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-weight="600" font-size="11.5" letter-spacing="0.4" fill="#F8E7CE">PARAMETRIC MEMORY</text>
+
+  <text x="140" y="108" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-weight="500" font-size="17" fill="#D9CFC6">Learning Long-Term Parametric Memory for LLM Agents</text>
+  <text x="140" y="131" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-weight="500" font-size="17" fill="#D9CFC6">through <tspan fill="#E6C88B" font-weight="600">Selective Delta-Rule Updates</tspan></text>
+
+  <!-- Bottom 4 Metric Chips -->
+  <g transform="translate(44, 168)">
+    <!-- Chip 1 -->
+    <rect x="0" y="0" width="182" height="62" rx="10" fill="#231B1C" stroke="#473335" stroke-width="1"/>
+    <text x="14" y="27" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="22" fill="#F4A261">70.63%</text>
+    <text x="108" y="25" font-family="ui-sans-serif, -apple-system, sans-serif" font-weight="600" font-size="11.5" fill="#63D4BE">+6.24 pp</text>
+    <text x="14" y="48" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="11.5" fill="#B5ABA4">3-Bench Macro vs. RPMem</text>
+
+    <!-- Chip 2 -->
+    <rect x="196" y="0" width="176" height="62" rx="10" fill="#231B1C" stroke="#473335" stroke-width="1"/>
+    <text x="210" y="27" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="22" fill="#8AB4F8">352 KiB</text>
+    <text x="210" y="48" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="11.5" fill="#B5ABA4">Fixed State · 274K Tokens</text>
+
+    <!-- Chip 3 -->
+    <rect x="386" y="0" width="176" height="62" rx="10" fill="#231B1C" stroke="#473335" stroke-width="1"/>
+    <text x="400" y="27" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="22" fill="#63D4BE">24 / 24</text>
+    <text x="400" y="48" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="11.5" fill="#B5ABA4">Interference Regimes Won</text>
+
+    <!-- Chip 4 -->
+    <rect x="576" y="0" width="182" height="62" rx="10" fill="#231B1C" stroke="#473335" stroke-width="1"/>
+    <text x="590" y="27" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="22" fill="#E6C88B">4.5× Faster</text>
+    <text x="590" y="48" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="11.5" fill="#B5ABA4">2.74s Write · 36 MiB LoRA</text>
+  </g>
+</svg>

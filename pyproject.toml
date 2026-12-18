@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memdelta"
+version = "0.1.0"
+description = "Learning Long-Term Parametric Memory for LLM Agents through Selective Delta-Rule Updates"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = ["torch>=2.2", "safetensors>=0.4"]
+
+[project.optional-dependencies]
+hub = ["huggingface_hub>=0.24"]
+experiments = [
+    "huggingface_hub>=0.24",
+    "transformers==4.57.6",
+    "accelerate==1.12.0",
+    "numpy>=1.26,<3",
+    "pyarrow>=14",
+    "PyYAML>=6",
+    "tensorboard>=2.16",
+]
+test = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://tasselszcx.github.io/MemDelta/"
+Repository = "https://github.com/Tasselszcx/MemDelta"
+Models = "https://huggingface.co/Tassels-zcx/MemDelta"
+
+[project.scripts]
+memdelta = "memdelta.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["memdelta*"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

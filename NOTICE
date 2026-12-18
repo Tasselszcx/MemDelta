@@ -1,0 +1,16 @@
+The compiler scheduling patch adapts rpmem/training/train_hypernet.py
+from RPMem (https://github.com/Quark-Medical/RPMem), revision
+9b73f99e7ed45f67cf30bdb3ea8b0f5b4a745fc0. The patch advances the scheduler
+once per successful global optimizer step. The upstream license applies
+to the upstream portions of that patch. See licenses/RPMem-Apache-2.0.txt.
+
+RPMem is an external dependency. Its original NOTICE follows.
+
+RPMem: Learning Long-Term Recurrent Parametric Memory Across Sessions for LLM Agents
+
+RPMem is distributed under the Apache License, Version 2.0.
+
+This distribution includes portions adapted from Doc-to-LoRA (Sakana AI)
+and the Hugging Face Idefics2 implementation. Applicable copyright,
+attribution, and license notices are preserved in THIRD_PARTY_NOTICES.md,
+LICENSES/, and the relevant source files.

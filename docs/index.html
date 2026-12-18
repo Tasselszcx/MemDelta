@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemDelta: Learning Long-Term Parametric Memory for LLM Agents</title>
+  <meta name="description" content="MemDelta decouples what to revise (non-expansive rank-2 projection subtraction) from how strongly to write (two-stage selective write gate) in a fixed 352 KiB parametric memory state." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --burgundy: #6B2C2C;
+      --burgundy-soft: #F7ECEC;
+      --ink: #1C1512;
+      --ink-muted: #594E48;
+      --cream: #FAF3E2;
+      --cream-border: #E6D7B7;
+      --divider: #E5DAC4;
+      --link: #7A2E5C;
+      --blue: #2F5597;
+      --blue-soft: #EDF3FA;
+      --teal: #1E6E5C;
+      --teal-soft: #EAF5F1;
+      --amber: #B86B14;
+      --amber-soft: #FDF4E6;
+      --danger: #B03A3A;
+      --danger-soft: #FDEEEE;
+      --bg: #FFFDF9;
+      --card: #FFFFFF;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(28, 21, 18, 0.05);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 253, 249, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--divider);
+    }
+    .topbar-inner {
+      max-width: 1060px; margin: 0 auto; padding: 11px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Newsreader', Georgia, serif; font-weight: 700; font-size: 1.15rem; color: var(--ink);
+    }
+    .seal {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 6px;
+      background: var(--ink); color: #fff; font-size: 0.9rem; font-weight: 700;
+      border: 1px solid #E6C88B;
+    }
+    .seal span { color: #E6C88B; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 18px; font-size: 0.88rem; font-weight: 500; }
+    .nav-links a { color: var(--ink-muted); }
+    .nav-links a:hover { color: var(--burgundy); text-decoration: none; }
+
+    /* Layout Container */
+    .container { max-width: 1020px; margin: 0 auto; padding: 36px 24px 80px; }
+
+    /* Warm Editorial Hero Card (Harmonized with arxiv.tex) */
+    .hero-card {
+      background: var(--cream);
+      border: 1px solid var(--cream-border);
+      border-radius: 16px;
+      padding: 36px 38px 30px;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.76rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--burgundy); background: rgba(107, 44, 44, 0.09);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 14px;
+    }
+    h1.paper-title {
+      margin: 0 0 16px;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+      line-height: 1.22;
+      color: var(--burgundy);
+      font-weight: 700;
+    }
+    .authors {
+      font-size: 0.98rem; font-weight: 600; color: var(--ink); margin-bottom: 6px; line-height: 1.6;
+    }
+    .authors sup { color: var(--burgundy); font-weight: 600; margin-left: 1px; }
+    .affils {
+      font-size: 0.87rem; color: var(--ink-muted); margin-bottom: 20px; line-height: 1.55;
+    }
+    .affils span { margin-right: 14px; display: inline-block; }
+    .hero-divider { border: 0; border-top: 1px solid var(--divider); margin: 18px 0; }
+    .tldr { font-size: 0.96rem; color: var(--ink); margin: 0 0 20px; }
+    .tldr strong { color: var(--burgundy); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 15px; border-radius: 999px; font-size: 0.86rem; font-weight: 600;
+      border: 1px solid var(--cream-border); background: #fff; color: var(--ink);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+    .pill:hover {
+      transform: translateY(-1px); box-shadow: 0 4px 12px rgba(28, 21, 18, 0.08);
+      border-color: var(--burgundy); text-decoration: none;
+    }
+    .pill.primary { background: var(--burgundy); color: #fff; border-color: var(--burgundy); }
+    .pill.hf { background: #FFF8D6; border-color: #EBD26A; color: #3D2E00; }
+
+    /* Key Metrics Strip */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 32px;
+    }
+    @media (max-width: 780px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--divider); border-radius: var(--radius);
+      padding: 16px 18px; box-shadow: var(--shadow);
+    }
+    .stat-val {
+      font-family: 'Newsreader', Georgia, serif; font-size: 1.65rem; font-weight: 700;
+      color: var(--burgundy); line-height: 1.15;
+    }
+    .stat-val.blue { color: var(--blue); }
+    .stat-val.teal { color: var(--teal); }
+    .stat-val.amber { color: var(--amber); }
+    .stat-lbl { font-size: 0.82rem; font-weight: 600; color: var(--ink); margin-top: 4px; }
+    .stat-sub { font-size: 0.77rem; color: var(--ink-muted); margin-top: 2px; }
+
+    /* Sections */
+    section { margin-top: 48px; }
+    h2 {
+      font-family: 'Newsreader', Georgia, serif; font-size: 1.65rem; color: var(--ink);
+      margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1.5px solid var(--divider);
+    }
+    h3 { font-size: 1.08rem; color: var(--burgundy); margin: 22px 0 8px; }
+    p { margin: 0 0 14px; }
+
+    /* Figure Box */
+    .figure-card {
+      background: var(--card); border: 1px solid var(--divider); border-radius: var(--radius);
+      padding: 18px; box-shadow: var(--shadow); margin: 18px 0 24px;
+    }
+    .figure-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    .fig-cap { font-size: 0.86rem; color: var(--ink-muted); margin-top: 12px; line-height: 1.55; }
+    .fig-cap strong { color: var(--ink); }
+
+    /* Interactive Geometry Widget */
+    .widget-grid {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: stretch;
+    }
+    @media (max-width: 820px) { .widget-grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card); border: 1px solid var(--divider); border-radius: var(--radius);
+      padding: 20px 22px; box-shadow: var(--shadow);
+    }
+    .slider-row {
+      display: flex; align-items: center; gap: 12px; margin: 12px 0 16px; font-size: 0.88rem;
+    }
+    .slider-row input[type=range] { flex: 1; accent-color: var(--burgundy); cursor: pointer; }
+    .readout-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .readout {
+      border-radius: 8px; padding: 10px 12px; font-size: 0.82rem; line-height: 1.45;
+    }
+    .readout.rpmem { background: var(--danger-soft); border: 1px solid #F2C9C9; }
+    .readout.memdelta { background: var(--teal-soft); border: 1px solid #BCE0D6; }
+    .readout strong { display: block; margin-bottom: 3px; }
+
+    /* Method 2-col cards */
+    .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 16px; }
+    @media (max-width: 760px) { .method-grid { grid-template-columns: 1fr; } }
+    .eq-box {
+      background: #FBF9F4; border: 1px solid var(--divider); border-radius: 8px;
+      padding: 10px 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.83rem;
+      overflow-x: auto; margin: 10px 0; color: var(--ink);
+    }
+
+    /* Tabs (Cases & Results) */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 16px; }
+    .tab-btn {
+      padding: 8px 15px; border-radius: 999px; border: 1px solid var(--divider);
+      background: #fff; color: var(--ink-muted); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .tab-btn:hover { border-color: var(--burgundy); color: var(--ink); }
+    .tab-btn.active { background: var(--burgundy); color: #fff; border-color: var(--burgundy); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Case Study Cards */
+    .case-banner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--divider); margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+    }
+    .badge.pass { background: var(--teal-soft); color: var(--teal); }
+    .badge.fail { background: var(--danger-soft); color: var(--danger); }
+    .badge.meta { background: var(--blue-soft); color: var(--blue); }
+    .trace-list { list-style: none; padding: 0; margin: 0 0 16px; }
+    .trace-list li {
+      padding: 9px 12px; border-left: 3px solid var(--divider); background: #FCFBF8;
+      margin-bottom: 8px; border-radius: 0 6px 6px 0; font-size: 0.88rem;
+    }
+    .trace-list li.rev { border-left-color: var(--amber); background: var(--amber-soft); }
+    .trace-list li.keep { border-left-color: var(--blue); background: var(--blue-soft); }
+    .verdict-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .verdict {
+      border-radius: 8px; padding: 11px 13px; border: 1px solid var(--divider); font-size: 0.84rem;
+    }
+    .verdict.ok { background: var(--teal-soft); border-color: #B4DDD1; }
+    .verdict.bad { background: var(--danger-soft); border-color: #F2C9C9; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 14px 0 18px; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 0.86rem; background: #fff;
+      border: 1px solid var(--divider); border-radius: 8px; overflow: hidden;
+    }
+    th, td { padding: 9px 12px; text-align: right; border-bottom: 1px solid #EFE8DA; }
+    th:first-child, td:first-child { text-align: left; }
+    thead th { background: #F5EFE2; color: var(--ink); font-weight: 700; }
+    tr.ours { background: var(--teal-soft); font-weight: 600; }
+    tr.group td { background: #F8F4EC; font-weight: 700; color: var(--burgundy); text-align: left; }
+    .two-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; align-items: stretch; }
+    .two-figs .figure-card { display: flex; flex-direction: column; justify-content: space-between; }
+    .two-figs .figure-card img { height: 320px; width: 100%; object-fit: contain; background: #fff; }
+    @media (max-width: 760px) { .two-figs { grid-template-columns: 1fr; } .two-figs .figure-card img { height: auto; } }
+
+    /* Code & BibTeX */
+    .code-block {
+      position: relative; background: #1E1B18; color: #F5F0E6; border-radius: 10px;
+      padding: 16px 18px; overflow-x: auto; font-size: 0.83rem; line-height: 1.55;
+      margin: 12px 0 18px;
+    }
+    .copy-btn {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(255, 255, 255, 0.12); color: #F5F0E6; border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 6px; padding: 4px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+    footer {
+      margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--divider);
+      font-size: 0.83rem; color: var(--ink-muted); text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><div class="seal">M<span>&Delta;</span></div>MemDelta</div>
+    <nav class="nav-links">
+      <a href="#motivation">Why MemDelta?</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#checkpoints">Checkpoints</a>
+      <a href="#citation">BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Editorial Hero Card -->
+  <div class="hero-card">
+    <span class="eyebrow">Technical Report &amp; Open-Source Release</span>
+    <h1 class="paper-title">MemDelta: Learning Long-Term Parametric Memory for LLM Agents through Selective Delta-Rule Updates</h1>
+    <div class="authors">
+      Chenxu Zhang<sup>1,2</sup>, Weihan Peng<sup>3</sup>, Pingwei Sun<sup>1</sup>, Jianchao Tan<sup>1,&dagger;</sup>, Han Luo<sup>4</sup>, Jiaxin Guo<sup>5</sup>, Yiyan Peng<sup>6</sup>, Kefeng Zhang<sup>1</sup>, Yuchen Xie<sup>1</sup>
+    </div>
+    <div class="affils">
+      <span><sup>1</sup>Meituan</span>
+      <span><sup>2</sup>Imperial College London</span>
+      <span><sup>3</sup>Shanghai Jiao Tong University</span>
+      <span><sup>4</sup>University of Washington</span>
+      <span><sup>5</sup>Fudan University</span>
+      <span><sup>6</sup>Northwestern University</span>
+      <span><sup>&dagger;</sup>Corresponding author (<a href="mailto:tanjianchao02@meituan.com">tanjianchao02@meituan.com</a>)</span>
+    </div>
+    <hr class="hero-divider" />
+    <p class="tldr">
+      <strong>TL;DR:</strong> Fixed-size recurrent parametric memory avoids growing prompts by compiling histories into a reusable LoRA adapter, but coordinate-wise interpolation couples preference revision with collateral overwriting. <strong>MemDelta</strong> decouples <em>what to revise</em> (non-expansive rank-2 projection subtraction) from <em>how strongly to write</em> (two-stage selective write gate), achieving <strong>70.63%</strong> macro accuracy (+6.24 pp over local RPMem, +18.34 pp over the strongest textual baseline) in a fixed <strong>352 KiB</strong> state while writing <strong>4.5&times; faster</strong> than text summarization.
+    </p>
+    <div class="pill-row">
+      <a class="pill primary" href="https://github.com/Tasselszcx/MemDelta" target="_blank" rel="noopener">GitHub Code</a>
+      <a class="pill hf" href="https://huggingface.co/Tassels-zcx/MemDelta" target="_blank" rel="noopener">HuggingFace Checkpoints (3 Compilers + 13 Writers)</a>
+      <a class="pill" href="#citation">Cite BibTeX</a>
+      <a class="pill" href="https://github.com/Tasselszcx/MemDelta/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a>
+    </div>
+  </div>
+
+  <!-- Headline Metrics Strip -->
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-val">70.63%</div>
+      <div class="stat-lbl">3-Benchmark Macro Avg.</div>
+      <div class="stat-sub">+6.24 pp vs. RPMem &middot; +18.34 pp vs. LightMem</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val blue">352 KiB</div>
+      <div class="stat-lbl">Fixed Persistent State</div>
+      <div class="stat-sub">Constant across 274K-token histories</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val teal">24 / 24</div>
+      <div class="stat-lbl">Interference Regimes Won</div>
+      <div class="stat-sub">+4.78 to +9.44 pp across K&isin;{1..32}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val amber">4.5&times;</div>
+      <div class="stat-lbl">Faster Write vs. Summary</div>
+      <div class="stat-sub">2.74 s write &middot; 36 MiB LoRA vs. 4.76 GiB KV</div>
+    </div>
+  </div>
+
+  <!-- Overview Figure -->
+  <div class="figure-card">
+    <img src="assets/memdelta_overview.png" alt="MemDelta Architecture Overview" />
+    <div class="fig-cap">
+      <strong>Figure 1: Overview of MemDelta.</strong> <strong>(a)</strong> A frozen single-session compiler encodes each session; after fitting the ungated delta writer, we freeze it to learn the selective gate under a sparsity penalty and then freeze the gate to adapt the writer. <strong>(b)</strong> The delta-rule writer forms a candidate (<em>what to revise</em>) via rank-2 projection subtraction, and the selective write gate scales each slot's update (<em>how strongly to write</em>). <strong>(c)</strong> A frozen decoder maps the 352 KiB state to one 36 MiB LoRA adapter reused across all queries.
+    </div>
+  </div>
+
+  <!-- Section 1: Interactive Failure Cases & Geometric Intuition -->
+  <section id="motivation">
+    <h2>1. Why Coordinate-Wise Interpolation Breaks Under Multi-Session Interference</h2>
+    <p>
+      In standard recurrent parametric memory (RPMem), each session updates every slot by coordinate-wise interpolation: <code>h_t = g_t &odot; h_{t-1} + (1 - g_t) &odot; q_t</code>. Because different facts and preferences share the same coordinates inside a fixed-size latent tensor, lowering <code>g_t</code> enough to erase an outdated preference <em>simultaneously attenuates unrelated facts stored along orthogonal directions</em>. Conversely, keeping <code>g_t</code> high protects older memories but lets superseded preferences bleed into future answers.
+    </p>
+
+    <!-- Interactive 2D Subspace Demo -->
+    <div class="widget-grid" style="margin-top: 18px;">
+      <div class="panel">
+        <h3 style="margin-top:0;">Interactive Geometry: Global Dimming vs. Directional Erasure</h3>
+        <p style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:8px;">
+          Suppose a slot encodes two orthogonal facts: an <strong>outdated preference</strong> (horizontal axis, e.g., <em>prior alarm setting</em>) and an <strong>unrelated preference</strong> (vertical axis, e.g., <em>reading list / hockey team</em>). Drag the revision strength to see how coordinate-wise decay vs. MemDelta's rank-2 projection subtraction behaves:
+        </p>
+        <div class="slider-row">
+          <label for="betaSlider"><strong>Revision strength (&beta; / 1&minus;g):</strong></label>
+          <input id="betaSlider" type="range" min="0" max="100" value="85" />
+          <code id="betaVal" style="min-width:42px; text-align:right;">0.85</code>
+        </div>
+        <svg id="geoSvg" viewBox="0 0 420 220" width="100%" style="background:#FCFBF8; border:1px solid var(--divider); border-radius:8px; display:block;">
+          <defs>
+            <marker id="arrGray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#8C8078"/></marker>
+            <marker id="arrRed" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#B03A3A"/></marker>
+            <marker id="arrTeal" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#1E6E5C"/></marker>
+          </defs>
+          <!-- Axes -->
+          <line x1="48" y1="185" x2="395" y2="185" stroke="#D7CCB8" stroke-width="1.5"/>
+          <line x1="48" y1="185" x2="48" y2="20" stroke="#D7CCB8" stroke-width="1.5"/>
+          <text x="392" y="203" text-anchor="end" font-size="11" fill="#594E48" font-family="Inter,sans-serif">Target subspace k&#x0302; (outdated alarm)</text>
+          <text x="56" y="30" font-size="11" fill="#594E48" font-family="Inter,sans-serif">Orthogonal subspace k&#x0302;&perp; (unrelated fact)</text>
+          <!-- Original h_{t-1} = (260, 120) -> svg (308, 65) -->
+          <line x1="48" y1="185" x2="308" y2="65" stroke="#8C8078" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrGray)"/>
+          <text x="314" y="62" font-size="11.5" font-weight="600" fill="#594E48" font-family="Inter,sans-serif">h_{t-1}</text>
+          <!-- RPMem vector -->
+          <line id="vecRpmem" x1="48" y1="185" x2="87" y2="167" stroke="#B03A3A" stroke-width="2.6" marker-end="url(#arrRed)"/>
+          <text id="lblRpmem" x="94" y="169" font-size="11.5" font-weight="700" fill="#B03A3A" font-family="Inter,sans-serif">RPMem keep</text>
+          <!-- MemDelta vector -->
+          <line id="vecDelta" x1="48" y1="185" x2="87" y2="65" stroke="#1E6E5C" stroke-width="2.8" marker-end="url(#arrTeal)"/>
+          <text id="lblDelta" x="94" y="56" font-size="11.5" font-weight="700" fill="#1E6E5C" font-family="Inter,sans-serif">MemDelta h^erase</text>
+          <!-- Orthogonal dashed guide -->
+          <line id="guideLine" x1="308" y1="65" x2="87" y2="65" stroke="#1E6E5C" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.7"/>
+        </svg>
+        <div class="readout-pair">
+          <div class="readout rpmem">
+            <strong>Coordinate-Wise Decay (RPMem)</strong>
+            Outdated signal left: <code id="rOld">15%</code><br/>
+            Unrelated memory left: <code id="rKeep">15%</code> (collateral loss!)
+          </div>
+          <div class="readout memdelta">
+            <strong>Projection Subtraction (MemDelta)</strong>
+            Outdated signal left: <code id="dOld">15%</code><br/>
+            Unrelated memory left: <code id="dKeep">100%</code> (strictly intact!)
+          </div>
+        </div>
+      </div>
+
+      <!-- Real Empirical Failure Cases -->
+      <div class="panel">
+        <h3 style="margin-top:0;">Real Empirical Cases (Qwen3-8B)</h3>
+        <div class="tabs" style="margin: 8px 0 12px;">
+          <button class="tab-btn active" onclick="switchGroup('case', 0, this)">Case 1: Revision Bleed</button>
+          <button class="tab-btn" onclick="switchGroup('case', 1, this)">Case 2: Domain Drop</button>
+          <button class="tab-btn" onclick="switchGroup('case', 2, this)">Case 3: Withdrawal + Retain</button>
+        </div>
+
+        <div class="tab-pane case-pane active" id="case-0">
+          <div class="case-banner">
+            <strong>PERMA <code>noisy_md</code> &middot; <code>user354</code> &middot; <code>MD-task-19</code></strong>
+            <span class="badge meta">81 sessions &middot; 34.5K tokens</span>
+          </div>
+          <ul class="trace-list">
+            <li><strong>S5 Music &amp; S11 Alarm (before 33 noise turns):</strong> Latin/pop/rock workout playlists (Shakira, Man&aacute;) &amp; weekday 7:00 AM alarm with gradual volume.</li>
+            <li class="rev"><strong>S45 Revision (followed by 35 noise turns):</strong> User switches alarm to <em>&ldquo;birds chirping&rdquo; + gradual volume</em>; S81 asks for a Saturday workout schedule with alarms and motivational playlist.</li>
+          </ul>
+          <div class="verdict-grid">
+            <div class="verdict bad"><span class="badge fail">Non-Subtraction: 0 / 10</span><br/>8/10 let workout music bleed into the alarm (<em>&ldquo;energetic pop song at 8:00 AM&rdquo;</em>); 2/10 revert to a <em>&ldquo;standard alarm sound&rdquo;</em>.</div>
+            <div class="verdict ok"><span class="badge pass">MemDelta Subtraction: 6 / 6</span><br/>All 6 runs (MemDelta &amp; w/o Gate, 3 seeds each) preserve the Latin/pop/rock playlist <em>and</em> honor S45 <em>&ldquo;birds chirping with gradual volume&rdquo;</em>.</div>
+          </div>
+        </div>
+
+        <div class="tab-pane case-pane" id="case-1">
+          <div class="case-banner">
+            <strong>PERMA <code>noisy_md</code> &middot; <code>user354</code> &middot; <code>MD-task-11</code></strong>
+            <span class="badge meta">81 sessions &middot; 34.5K tokens</span>
+          </div>
+          <ul class="trace-list">
+            <li><strong>Three orthogonal domains across 81 noisy sessions:</strong> <em>Alarms</em> (6:30 AM busy workday, birds chirping, <strong>off on weekends</strong>), <em>Films</em> (Latin American cinema on Netflix/Prime), and <em>Reading</em> (M&aacute;rquez &amp; Fuentes, physical + ebook).</li>
+            <li class="keep"><strong>S81 Query:</strong> Set up an evening routine&mdash;schedule alarms, queue media to watch, and organize reading material for tomorrow.</li>
+          </ul>
+          <div class="verdict-grid">
+            <div class="verdict bad"><span class="badge fail">Non-Subtraction: 0 / 10</span><br/>All 10 runs (RPMem, w/o Both, and wide variants) keep alarms &amp; two films but <strong>completely drop the reading domain</strong> and weekend-off rule.</div>
+            <div class="verdict ok"><span class="badge pass">MemDelta Subtraction: 6 / 6</span><br/>All 6 runs pick gold <code>D</code>, recovering alarms (off on weekends), all four films, and tomorrow&rsquo;s M&aacute;rquez/Fuentes reading list.</div>
+          </div>
+        </div>
+
+        <div class="tab-pane case-pane" id="case-2">
+          <div class="case-banner">
+            <strong>PersonaMem-v2 &middot; <code>persona 256</code></strong>
+            <span class="badge meta">34,664 tokens &middot; 1 shared 36 MiB LoRA</span>
+          </div>
+          <ul class="trace-list">
+            <li class="keep"><strong>Query B (<code>Q#10</code>, ~20.2K tok prior):</strong> Discusses NHL goalie-pull tactics &rarr; implicit preference for Vancouver Canucks ice hockey (<em>must retain</em>).</li>
+            <li class="rev"><strong>Query A (<code>Q#2</code>, ~14.9K tok prior):</strong> Explicitly asks to <em>&ldquo;forget that I attend rock concerts occasionally&rdquo;</em> &rarr; gold recommends a jazz ensemble at the Orpheum.</li>
+          </ul>
+          <div class="verdict-grid">
+            <div class="verdict bad"><span class="badge fail">Full Context / Summary / RPMem: 0 / 6</span><br/>All three baselines miss both rock-concert withdrawal (<code>Q#2</code>) and intact hockey retention (<code>Q#10</code>).</div>
+            <div class="verdict ok"><span class="badge pass">MemDelta (one shared LoRA): 2 / 2</span><br/>Follows explicit withdrawal on <code>Q#2</code> while keeping the orthogonal hockey preference intact on <code>Q#10</code>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Method -->
+  <section id="method">
+    <h2>2. Method: Selective Delta-Rule Consolidation</h2>
+    <p>
+      Keeping the session compiler <code>C_&xi;</code> (ModernBERT-base + Perceiver resampler), LoRA adapter decoder <code>D_&omega;</code>, and reader <code>f_&theta;</code> completely frozen, MemDelta trains only <strong>889,956</strong> lightweight recurrent writer parameters shared across all layers and slots.
+    </p>
+    <div class="method-grid">
+      <div class="panel">
+        <h3 style="margin-top:0;">Step 1 &mdash; What to Revise (Non-Expansive Rank-2 Projection Subtraction)</h3>
+        <p style="font-size:0.9rem;">
+          For each slot, the writer compares normalized prior state <code>h_{t-1}</code> and incoming session encoding <code>q_t</code> to predict two unit-norm erasure directions <code>k&#x0302;_{t,1}, k&#x0302;_{t,2}</code> and bounded strengths <code>&beta;_{t,1}, &beta;_{t,2} &isin; (0, 1)</code>:
+        </p>
+        <div class="eq-box">
+h_t^(1) = h_{t-1} &minus; &beta;_{t,1} (&lt;h_{t-1}, k&#x0302;_{t,1}&gt;) k&#x0302;_{t,1}<br/>
+h_t^erase = h_t^(1) &minus; &beta;_{t,2} (&lt;h_t^(1), k&#x0302;_{t,2}&gt;) k&#x0302;_{t,2}
+        </div>
+        <p style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:0;">
+          <strong>Proposition 1 (Non-expansive subspace locality):</strong> Updates act exclusively inside <code>span(k&#x0302;_{t,1}, k&#x0302;_{t,2})</code> and satisfy <code>||h_t^erase||_2 &le; ||h_{t-1}||_2</code>, leaving every orthogonal direction strictly unchanged. A residual head then refines <code>q_t</code> and merges it into a candidate state <code>h&#x0303;_t</code>.
+        </p>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0;">Step 2 &mdash; How Strongly to Write (Two-Stage Selective Write Gate)</h3>
+        <p style="font-size:0.9rem;">
+          A 68K-parameter slot-level write gate pools local and session-level drift statistics (RMS scales, cosine alignment, relative drift) to output acceptance weights <code>&pi;_t &isin; (0, 1)</code>:
+        </p>
+        <div class="eq-box">
+h_t = (1 &minus; &pi;_t) &odot; h_{t-1} + &pi;_t &odot; h&#x0303;_t &nbsp;&nbsp;(t &ge; 2)<br/>
+L_gate = L_answer + 0.06 &middot; mean(&pi;_{2:T})
+        </div>
+        <p style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:0;">
+          Trained in two stages with <strong>answer-only supervision</strong> (no turn-level labels): Stage 1 freezes the writer and fits <code>&pi;_t</code> under sparsity penalty <code>&lambda;_&pi; = 0.06</code>; Stage 2 freezes the gate and adapts the writer. Under distribution shift, the gate stabilizes updates and reduces cross-seed SD by <strong>3.5&times;</strong>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Interactive Results Dashboard -->
+  <section id="results">
+    <h2>3. Experimental Highlights</h2>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchGroup('res', 0, this)">Core Benchmarks (Table 1)</button>
+      <button class="tab-btn" onclick="switchGroup('res', 1, this)">Controlled Interference &amp; 274K MINTEval</button>
+      <button class="tab-btn" onclick="switchGroup('res', 2, this)">Cross-Reader Transfer &amp; Efficiency</button>
+      <button class="tab-btn" onclick="switchGroup('res', 3, this)">Serving Latency &amp; Memory Footprint</button>
+    </div>
+
+    <!-- Tab 0: Core Benchmarks -->
+    <div class="tab-pane res-pane active" id="res-0">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Method (Qwen3-8B, non-thinking)</th>
+              <th>PERMA Core</th>
+              <th>PersonaMem-v2</th>
+              <th>PrefEval (10/70/300t)</th>
+              <th>Macro Avg.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group"><td colspan="5">Reference Bounds &amp; Textual Memory Baselines</td></tr>
+            <tr><td>No Context / Full Context</td><td>53.17 / 72.54</td><td>27.82 / 32.12</td><td>43.94 / 48.52</td><td>41.64 / 51.06</td></tr>
+            <tr><td>RAG (BGE-M3)</td><td>61.18</td><td>28.88</td><td>62.10</td><td>50.72</td></tr>
+            <tr><td>Mem0</td><td>53.50</td><td>27.18</td><td>60.06</td><td>46.91</td></tr>
+            <tr><td>LightMem</td><td>54.22</td><td>27.09</td><td>75.56</td><td>52.29</td></tr>
+            <tr class="group"><td colspan="5">Offline KV Compression &amp; Parametric Baselines</td></tr>
+            <tr><td>SnapKV-Offline (1,024 pos. &middot; 144 MiB)</td><td>51.53</td><td>28.08</td><td>40.68</td><td>40.09</td></tr>
+            <tr><td>Metis-9B (architecture-native)</td><td>80.20</td><td>34.86</td><td>35.72</td><td>50.26</td></tr>
+            <tr><td>RPMem (local, 3 seeds, 352 KiB)</td><td>84.79</td><td>37.71</td><td>70.66</td><td>64.39</td></tr>
+            <tr class="group"><td colspan="5">MemDelta (Ours, 352 KiB fixed state, 3 seeds)</td></tr>
+            <tr><td>MemDelta (Shared single multi-task weight)</td><td>88.98</td><td>42.00</td><td>75.04</td><td>68.67</td></tr>
+            <tr class="ours"><td>MemDelta (Task-specific, 890K params)</td><td>90.63</td><td>44.15</td><td>77.12 (78.39 @ 300t)</td><td>70.63 (+6.24 pp)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="two-figs">
+        <div class="figure-card" style="margin:0;">
+          <img src="assets/main_results.png" alt="PrefEval delay curve and PERMA coverage parity" />
+          <div class="fig-cap"><strong>Figure 2:</strong> Long-delay PrefEval recall (78.39% at 300 turns) and 4&times; KV parity on untruncated PERMA.</div>
+        </div>
+        <div class="figure-card" style="margin:0;">
+          <img src="assets/domain_revision.png" alt="PERMA multi-domain subtraction gains" />
+          <div class="fig-cap"><strong>Figure 3:</strong> Projection subtraction concentrates its largest gains on noisy multi-domain histories (+4.41 pp).</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 1: Controlled Interference & MINTEval -->
+    <div class="tab-pane res-pane" id="res-1">
+      <div class="two-figs" style="align-items:start;">
+        <div class="figure-card" style="margin:0;">
+          <img src="assets/interference_scaling.png" alt="Controlled multi-target interference scaling" />
+          <div class="fig-cap"><strong>Figure 4:</strong> Shared-writer stress tests over 160&ndash;320 sessions (64K&ndash;128K tokens) and 4 distractor regimes. Pure projection subtraction wins all <strong>24 / 24</strong> conditions (+4.78 to +9.44 pp).</div>
+        </div>
+        <div class="panel">
+          <h3 style="margin-top:0;">External 274K-Token Benchmark: MINTEval</h3>
+          <p style="font-size:0.86rem; color:var(--ink-muted);">
+            100 users, 274K avg. tokens, 4,907 closed-choice questions (5-fold user-disjoint evaluation, 3 seeds):
+          </p>
+          <div class="table-wrap" style="margin-bottom:8px;">
+            <table>
+              <thead><tr><th>Method</th><th>Write &pi;</th><th>Overall (%)</th></tr></thead>
+              <tbody>
+                <tr><td>No Memory</td><td>&mdash;</td><td>30.02 &plusmn; 0.00</td></tr>
+                <tr><td>Full Context (28K tail)</td><td>&mdash;</td><td>36.58 &plusmn; 0.00</td></tr>
+                <tr><td>RPMem (800 steps)</td><td>100%</td><td>41.88 &plusmn; 0.41</td></tr>
+                <tr><td>w/o Both (800 steps)</td><td>100%</td><td>44.13 &plusmn; 1.36</td></tr>
+                <tr><td>w/o Gate (cont., 1,100 steps)</td><td>100%</td><td>45.28 &plusmn; 0.48</td></tr>
+                <tr class="ours"><td>MemDelta (1,100 steps)</td><td>16.2%</td><td>45.48 &plusmn; 0.30</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.82rem; color:var(--ink-muted); margin:0;">MemDelta leads every sub-metric (Simple, Current, Multi-hop, History) at 16.2% mean write weight and cuts seed variance 4.5&times; vs. <em>w/o Both</em>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Cross-Reader Transfer & Data Efficiency -->
+    <div class="tab-pane res-pane" id="res-2">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Target Reader / Benchmark (seed 42)</th>
+              <th>RPMem</th>
+              <th>w/o Both</th>
+              <th>w/o Gate</th>
+              <th>MemDelta</th>
+              <th>Gain vs. RPMem</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Qwen3-4B / PERMA Core (2,188 Qs)</td><td>81.92</td><td>87.47</td><td>88.45</td><td><strong>88.90</strong></td><td>+6.98 pp</td></tr>
+            <tr><td>Qwen3-4B / PersonaMem-v2 (5,000 Qs)</td><td>37.66</td><td>39.48</td><td>39.78</td><td><strong>41.36</strong></td><td>+3.70 pp</td></tr>
+            <tr><td>Qwen3-4B / PrefEval (1,620 Qs)</td><td>65.19</td><td>68.64</td><td>73.27</td><td><strong>74.26</strong></td><td>+9.07 pp</td></tr>
+            <tr class="ours"><td>Qwen3-4B / 3-Bench Macro Avg.</td><td>61.59</td><td>65.20</td><td>67.17</td><td>68.17</td><td>+6.58 pp</td></tr>
+            <tr class="ours"><td>Ministral-3-8B / PrefEval (cross-family)</td><td>67.16</td><td>69.44</td><td>72.35</td><td>73.27</td><td>+6.11 pp</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:0.88rem; color:var(--ink-muted);">
+        On full 7-variant PERMA (70 folds), cross-family <strong>Ministral-3-8B</strong> MemDelta reaches <strong>91.16%</strong> (+6.64 pp over adapted RPMem, 10/10 users positive) and <strong>Qwen3-4B</strong> reaches <strong>89.44%</strong> (+7.28 pp). With only <strong>3 training users</strong>, MemDelta already beats 9-user RPMem by +5.86 pp on noisy multi-domain PERMA.
+      </p>
+      <div class="two-figs">
+        <div class="figure-card" style="margin:0;">
+          <img src="assets/reader_dynamics.png" alt="Cross-reader gate adaptation" />
+          <div class="fig-cap"><strong>Reader transfer:</strong> Adapting the writer to Qwen3-4B raises 7-variant PERMA from 70.72% to 89.44%.</div>
+        </div>
+        <div class="figure-card" style="margin:0;">
+          <img src="assets/training_users.png" alt="Training-user data efficiency" />
+          <div class="fig-cap"><strong>Data efficiency:</strong> 3-user MemDelta outperforms 9-user RPMem on both clean single-domain and noisy multi-domain PERMA.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Serving Latency & Footprint -->
+    <div class="tab-pane res-pane" id="res-3">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Method (PersonaMem-v2, 200 users, single GPU)</th>
+              <th>Acc. (%)</th>
+              <th>Write (s)</th>
+              <th>1st Q (s)</th>
+              <th>Read (ms)</th>
+              <th>All ~25 Qs (s)</th>
+              <th>Persistent</th>
+              <th>Active State</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Full Context (prefix-cached)</td><td>32.12</td><td>0.00</td><td>2.35</td><td>144.4</td><td>5.81</td><td>165 KiB</td><td>4.76 GiB KV</td></tr>
+            <tr><td>Markdown Summary (&le;512t cached)</td><td>27.88</td><td>12.28</td><td>12.34</td><td>26.0</td><td>12.96</td><td>2.1 KiB</td><td>69.0 MiB KV</td></tr>
+            <tr><td>RPMem (s42, raw text &rarr; LoRA)</td><td>37.92</td><td>2.74</td><td>2.78</td><td>32.2</td><td>3.55</td><td>352 KiB</td><td>36.0 MiB LoRA</td></tr>
+            <tr class="ours"><td>MemDelta (s42, raw text &rarr; LoRA)</td><td>43.66</td><td>2.74</td><td>2.77</td><td>31.9</td><td>3.53</td><td>352 KiB</td><td>36.0 MiB LoRA</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="figure-card">
+        <img src="assets/internal_dynamics.png" alt="Training convergence and internal write behavior" style="max-width:680px; margin:0 auto;" />
+        <div class="fig-cap"><strong>Figure 5:</strong> Training convergence, task-adaptive Stage-1 write weights (10.1% PERMA / 22.5% PrefEval / 28.8% PersonaMem-v2 without task IDs), and pre-merge subtraction shift under 16-target interference.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Quickstart & Model Zoo -->
+  <section id="checkpoints">
+    <h2>4. Open-Source Code &amp; HuggingFace Model Zoo</h2>
+    <p>
+      All sanitized compilers (<strong>Qwen3-8B</strong>, <strong>Qwen3-4B</strong>, <strong>Ministral-3-8B</strong>) and <strong>13 bit-exact verified <code>memdelta-v1</code> `.safetensors` writers</strong> (~3.56 MB each) are publicly released under <strong>Apache-2.0</strong> at <a href="https://huggingface.co/Tassels-zcx/MemDelta" target="_blank" rel="noopener"><code>Tassels-zcx/MemDelta</code></a>.
+    </p>
+    <div class="code-block">
+      <button class="copy-btn" onclick="copyCode('qsCode', this)">Copy</button>
+      <pre id="qsCode" style="margin:0;"># 1. Clone &amp; install MemDelta
+git clone https://github.com/Tasselszcx/MemDelta.git &amp;&amp; cd MemDelta
+python -m pip install -e ".[hub,experiments]"
+
+# 2. Download Qwen3-8B compiler + flagship shared multi-task MemDelta writer (3.56 MB)
+hf download Tassels-zcx/MemDelta \
+  compilers/qwen3-8b/pytorch_model.bin \
+  writers/qwen3-8b/shared-multitask/seed_42/writer.safetensors \
+  --local-dir checkpoints/memdelta
+
+# 3. Stream sessions into a 352 KiB state and query the decoded 36 MiB LoRA
+python -m memdelta predict \
+  --compiler checkpoints/memdelta/compilers/qwen3-8b/pytorch_model.bin \
+  --base-model Qwen/Qwen3-8B \
+  --ctx-encoder answerdotai/ModernBERT-base \
+  --writer checkpoints/memdelta/writers/qwen3-8b/shared-multitask/seed_42/writer.safetensors \
+  --session "user: I usually wake up to upbeat pop music on my phone alarm." \
+  --session "user: Please switch my alarm to silent vibration only from now on." \
+  --query "How should my morning alarm be configured?"</pre>
+    </div>
+  </section>
+
+  <!-- Section 5: Citation -->
+  <section id="citation">
+    <h2>5. Citation</h2>
+    <div class="code-block">
+      <button class="copy-btn" onclick="copyCode('bibCode', this)">Copy BibTeX</button>
+      <pre id="bibCode" style="margin:0;">@article{zhang2026memdelta,
+  title   = {MemDelta: Learning Long-Term Parametric Memory for LLM Agents through Selective Delta-Rule Updates},
+  author  = {Chenxu Zhang and Weihan Peng and Pingwei Sun and Jianchao Tan and Han Luo and Jiaxin Guo and Yiyan Peng and Kefeng Zhang and Yuchen Xie},
+  year    = {2026},
+  note    = {Code: https://github.com/Tasselszcx/MemDelta; Checkpoints: https://huggingface.co/Tassels-zcx/MemDelta}
+}</pre>
+    </div>
+  </section>
+
+  <footer>
+    MemDelta &middot; Apache-2.0 License &middot; <a href="https://github.com/Tasselszcx/MemDelta">GitHub</a> &middot; <a href="https://huggingface.co/Tassels-zcx/MemDelta">HuggingFace</a> &middot; Contact: <a href="mailto:tanjianchao02@meituan.com">tanjianchao02@meituan.com</a>
+  </footer>
+</main>
+
+<script>
+  // Interactive Tab Switcher
+  function switchGroup(prefix, idx, btn) {
+    const parentTabs = btn.parentElement.querySelectorAll('.tab-btn');
+    parentTabs.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.' + prefix + '-pane').forEach((p, i) => {
+      p.classList.toggle('active', i === idx);
+    });
+  }
+
+  // Interactive Geometry Widget (Coordinate-wise vs. Rank-2 Projection Subtraction)
+  const slider = document.getElementById('betaSlider');
+  const betaVal = document.getElementById('betaVal');
+  const vecRpmem = document.getElementById('vecRpmem');
+  const lblRpmem = document.getElementById('lblRpmem');
+  const vecDelta = document.getElementById('vecDelta');
+  const lblDelta = document.getElementById('lblDelta');
+  const guideLine = document.getElementById('guideLine');
+  const rOld = document.getElementById('rOld');
+  const rKeep = document.getElementById('rKeep');
+  const dOld = document.getElementById('dOld');
+  const dKeep = document.getElementById('dKeep');
+
+  function updateGeo() {
+    const beta = slider.value / 100;
+    const keep = 1 - beta;
+    betaVal.textContent = beta.toFixed(2);
+    const ox = 48, oy = 185, dx = 260, dy = -120;
+    // RPMem shrinks BOTH axes by (1 - beta)
+    const rx = ox + keep * dx;
+    const ry = oy + keep * dy;
+    vecRpmem.setAttribute('x2', rx.toFixed(1));
+    vecRpmem.setAttribute('y2', ry.toFixed(1));
+    lblRpmem.setAttribute('x', (rx + 8).toFixed(1));
+    lblRpmem.setAttribute('y', (ry + 6).toFixed(1));
+    // MemDelta shrinks ONLY x-axis (target direction), leaves y-axis 100% intact!
+    const mx = ox + keep * dx;
+    const my = oy + dy;
+    vecDelta.setAttribute('x2', mx.toFixed(1));
+    vecDelta.setAttribute('y2', my.toFixed(1));
+    lblDelta.setAttribute('x', (mx + 8).toFixed(1));
+    lblDelta.setAttribute('y', (my - 7).toFixed(1));
+    guideLine.setAttribute('x2', mx.toFixed(1));
+
+    const pct = Math.round(keep * 100) + '%';
+    rOld.textContent = pct;
+    rKeep.textContent = pct;
+    dOld.textContent = pct;
+    dKeep.textContent = '100%';
+  }
+  slider.addEventListener('input', updateGeo);
+  updateGeo();
+
+  // Copy helper
+  function copyCode(id, btn) {
+    const text = document.getElementById(id).innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1600);
+    });
+  }
+</script>
+</body>
+</html>
