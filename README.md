@@ -33,6 +33,7 @@
     <b>Pingwei Sun</b><sup>1</sup> &middot;
     <b>Jianchao Tan</b><sup>1,&dagger;</sup> &middot;
     <b>Han Luo</b><sup>4</sup> &middot;
+    <b>Xincheng Wei</b><sup>1</sup> &middot;
     <b>Jiaxin Guo</b><sup>5</sup> &middot;
     <b>Yiyan Peng</b><sup>6</sup> &middot;
     <b>Kefeng Zhang</b><sup>1</sup> &middot;
@@ -275,7 +276,7 @@ This project is released under the **Apache License 2.0** (see [`LICENSE`](LICEN
 ```bibtex
 @article{memdelta2026,
   title   = {MemDelta: Learning Long-Term Parametric Memory for LLM Agents through Selective Delta-Rule Updates},
-  author  = {Chenxu Zhang and Weihan Peng and Pingwei Sun and Jianchao Tan and Han Luo and Jiaxin Guo and Yiyan Peng and Kefeng Zhang and Yuchen Xie and Xunliang Cai},
+  author  = {Chenxu Zhang and Weihan Peng and Pingwei Sun and Jianchao Tan and Han Luo and Xincheng Wei and Jiaxin Guo and Yiyan Peng and Kefeng Zhang and Yuchen Xie and Xunliang Cai},
   year    = {2026},
   note    = {Preprint. Code: https://github.com/Tasselszcx/MemDelta}
 }
