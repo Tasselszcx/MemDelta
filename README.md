@@ -9,21 +9,10 @@
 <br />
 
 <p>
-  <a href="https://tasselszcx.github.io/MemDelta/">
-    <img src="https://img.shields.io/badge/Project%20Page-Interactive%20Blog-6B2C2C?style=for-the-badge&labelColor=24292F&logo=readthedocs&logoColor=E6C88B" alt="Project Page" />
-  </a>
-  &nbsp;
-  <a href="https://huggingface.co/Tassels-zcx/MemDelta">
-    <img src="https://img.shields.io/badge/HuggingFace-3%20Compilers%20%2B%2013%20Writers-D97706?style=for-the-badge&labelColor=24292F&logo=huggingface&logoColor=FFD21E" alt="HuggingFace Checkpoints" />
-  </a>
-  &nbsp;
-  <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-Apache--2.0-1E6E5C?style=for-the-badge&labelColor=24292F&logo=apache&logoColor=white" alt="Apache-2.0 License" />
-  </a>
-  &nbsp;
-  <a href="pyproject.toml">
-    <img src="https://img.shields.io/badge/Python-3.10%2B-2F5597?style=for-the-badge&labelColor=24292F&logo=python&logoColor=white" alt="Python 3.10+" />
-  </a>
+  <a href="https://tasselszcx.github.io/MemDelta/"><img src="https://img.shields.io/badge/Project%20Page-Blog-6B2C2C?style=for-the-badge&labelColor=24292F&logo=readthedocs&logoColor=E6C88B" alt="Project Page" /></a>&nbsp;
+  <a href="https://huggingface.co/Tassels-zcx/MemDelta"><img src="https://img.shields.io/badge/HuggingFace-Models-D97706?style=for-the-badge&labelColor=24292F&logo=huggingface&logoColor=FFD21E" alt="HuggingFace Models" /></a>&nbsp;
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-1E6E5C?style=for-the-badge&labelColor=24292F&logo=apache&logoColor=white" alt="Apache-2.0 License" /></a>&nbsp;
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-2F5597?style=for-the-badge&labelColor=24292F&logo=python&logoColor=white" alt="Python 3.10+" /></a>
 </p>
 
 <p>
