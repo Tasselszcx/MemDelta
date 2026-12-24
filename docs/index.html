@@ -315,7 +315,13 @@
       <strong>TL;DR:</strong> Fixed-size recurrent parametric memory avoids growing prompts by compiling histories into a reusable LoRA adapter, but coordinate-wise interpolation couples preference revision with collateral overwriting. <strong>MemDelta</strong> decouples <em>what to revise</em> (non-expansive rank-2 projection subtraction) from <em>how strongly to write</em> (two-stage selective write gate), achieving <strong>70.63%</strong> macro accuracy (+6.24 pp over local RPMem, +18.34 pp over the strongest textual baseline) in a fixed <strong>352 KiB</strong> state while writing <strong>4.5&times; faster</strong> than text summarization.
     </p>
     <div class="pill-row">
-      <a class="pill primary" href="https://github.com/Tasselszcx/MemDelta" target="_blank" rel="noopener">
+      <a class="pill primary" href="https://arxiv.org/abs/2612.32931" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8M8 16h6"/>
+        </svg>
+        <span>arXiv:2612.32931</span>
+      </a>
+      <a class="pill" href="https://github.com/Tasselszcx/MemDelta" target="_blank" rel="noopener">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
         </svg>
@@ -717,17 +723,20 @@ python -m memdelta predict \
     <h2>5. Citation</h2>
     <div class="code-block">
       <button class="copy-btn" onclick="copyCode('bibCode', this)">Copy BibTeX</button>
-      <pre id="bibCode" style="margin:0;">@article{zhang2026memdelta,
-  title   = {MemDelta: Learning Long-Term Parametric Memory for LLM Agents through Selective Delta-Rule Updates},
-  author  = {Chenxu Zhang and Weihan Peng and Pingwei Sun and Jianchao Tan and Han Luo and Xincheng Wei and Jiaxin Guo and Yiyan Peng and Kefeng Zhang and Yuchen Xie and Xunliang Cai},
-  year    = {2026},
-  note    = {Code: https://github.com/Tasselszcx/MemDelta; Checkpoints: https://huggingface.co/Tassels-zcx/MemDelta}
+      <pre id="bibCode" style="margin:0;">@misc{zhang2026memdelta,
+  title         = {MemDelta: Learning Long-Term Parametric Memory for LLM Agents through Selective Delta-Rule Updates},
+  author        = {Chenxu Zhang and Weihan Peng and Pingwei Sun and Jianchao Tan and Han Luo and Xincheng Wei and Jiaxin Guo and Yiyan Peng and Kefeng Zhang and Yuchen Xie and Xunliang Cai},
+  year          = {2026},
+  eprint        = {2612.32931},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2612.32931}
 }</pre>
     </div>
   </section>
 
   <footer>
-    MemDelta &middot; Apache-2.0 License &middot; <a href="https://github.com/Tasselszcx/MemDelta">GitHub</a> &middot; <a href="https://huggingface.co/Tassels-zcx/MemDelta">HuggingFace</a> &middot; Contact: <a href="mailto:cz3625@ic.ac.uk">cz3625@ic.ac.uk</a>, <a href="mailto:tanjianchao02@meituan.com">tanjianchao02@meituan.com</a>
+    MemDelta &middot; Apache-2.0 License &middot; <a href="https://arxiv.org/abs/2612.32931">arXiv</a> &middot; <a href="https://github.com/Tasselszcx/MemDelta">GitHub</a> &middot; <a href="https://huggingface.co/Tassels-zcx/MemDelta">HuggingFace</a> &middot; Contact: <a href="mailto:cz3625@ic.ac.uk">cz3625@ic.ac.uk</a>, <a href="mailto:tanjianchao02@meituan.com">tanjianchao02@meituan.com</a>
   </footer>
 </main>
 
